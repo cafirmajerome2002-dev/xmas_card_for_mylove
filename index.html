@@ -1,0 +1,756 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Little Christmas Surprise — Interactive Greeting Card</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#17382D',
+        'deep-green': '#0D281F',
+        'champagne-gold': '#D9B879',
+        'warm-cream': '#FFF8ED',
+        'christmas-red': '#A83E3D',
+        'surface': '#0D281F',
+        'on-surface': '#FFF8ED',
+        'surface-container': '#17382D',
+        'on-surface-container': '#FFF8ED',
+        'primary': '#D9B879',
+        'on-primary': '#0D281F',
+        'secondary': '#A83E3D',
+        'on-secondary': '#FFF8ED',
+        'outline': '#D9B879',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Great Vibes"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '2.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-fold': '1000ms',
+        'state-change': '220ms',
+        'surface-enter': '450ms',
+      },
+      transitionDelay: {
+        'card-fold': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-fold': 'cubic-bezier(0.38, 0.08, 0.22, 1)',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Great+Vibes&amp;family=Playfair+Display:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="63e4a305068e8529===
+    [hidden] { display: none !important; }
+
+    /* Atmospheric backdrop */
+    .holiday-backdrop {
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 42%, rgba(217, 184, 121, 0.10) 0%, transparent 65%),
+        radial-gradient(circle at 20% 20%, rgba(23, 56, 45, 0.85) 0%, transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(23, 56, 45, 0.75) 0%, transparent 55%),
+        linear-gradient(165deg, #0D281F 0%, #17382D 52%, #0D281F 100%);
+    }
+
+    /* 3D Card Stage */
+    .card-stage {
+      perspective: 2000px;
+    }
+
+    .card-book {
+      position: relative;
+      aspect-ratio: 512 / 909;
+      transform-style: preserve-3d;
+      transition: transform 1000ms cubic-bezier(0.38, 0.08, 0.22, 1);
+    }
+
+    @media (min-width: 768px) {
+      .card-book.is-open {
+        transform: translateX(50%);
+      }
+    }
+
+    /* Stationary inside-right panel */
+    .card-inside-right {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background-color: #FFF8ED;
+      box-shadow:
+        0 28px 60px -12px rgba(5, 16, 12, 0.75),
+        0 10px 24px -8px rgba(5, 16, 12, 0.6),
+        inset 14px 0 24px -14px rgba(13, 40, 31, 0.28);
+      overflow: hidden;
+      transform: translateZ(0);
+    }
+
+    /* Pivoting front cover assembly */
+    .card-cover-leaf {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1000ms cubic-bezier(0.38, 0.08, 0.22, 1);
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .card-book.is-open .card-cover-leaf {
+      transform: rotateY(-180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Front Cover */
+    .card-face-front {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(217, 184, 121, 0.14) 0%, transparent 58%),
+        linear-gradient(155deg, #1b4336 0%, #17382D 45%, #0D281F 100%);
+      box-shadow:
+        0 28px 60px -12px rgba(4, 14, 10, 0.8),
+        0 0 0 1px rgba(217, 184, 121, 0.35),
+        inset 0 0 40px rgba(13, 40, 31, 0.65);
+    }
+
+    /* Subtle cardstock weave texture */
+    .card-face-front::before {
+      content: &#34;&#34;;
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 248, 237, 0.03) 1px, transparent 0);
+      background-size: 12px 12px;
+      pointer-events: none;
+    }
+
+    /* Inside Left Panel (back of cover) */
+    .card-face-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 50% 50%, #FFF8ED 0%, #F7EBDA 100%);
+      box-shadow:
+        0 24px 50px -14px rgba(5, 16, 12, 0.65),
+        inset -16px 0 26px -14px rgba(13, 40, 31, 0.24);
+      transition: visibility 0s linear 500ms;
+    }
+
+    .card-book:not(.is-open) .card-face-back {
+      visibility: hidden;
+    }
+
+    .card-book.is-open .card-face-back {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    /* Wax Seal 3D styling */
+    .wax-seal {
+      background: radial-gradient(circle at 35% 30%, #c95250 0%, #A83E3D 52%, #742423 100%);
+      box-shadow:
+        0 6px 14px rgba(5, 14, 10, 0.55),
+        inset 0 2px 4px rgba(255, 220, 210, 0.35),
+        inset 0 -3px 6px rgba(60, 14, 14, 0.6);
+    }
+
+    /* Ambient Snowflakes &amp; Gold Particles */
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translate3d(24px, 105vh, 0) rotate(180deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes goldFloat {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.2;
+      }
+      50% {
+        transform: translate3d(8px, -18px, 0) scale(1.2);
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.92);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      border-radius: 9999px;
+      background: rgba(255, 248, 237, 0.35);
+      pointer-events: none;
+      animation: snowFall var(--dur, 14s) linear var(--delay, 0s) infinite;
+    }
+
+    .gold-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(217, 184, 121, 0.95) 0%, rgba(217, 184, 121, 0) 70%);
+      pointer-events: none;
+      animation: goldFloat var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    .twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starTwinkle 3.4s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake, .gold-particle, .twinkle {
+        animation: none !important;
+      }
+      .card-book, .card-cover-leaf {
+        transition-duration: 200ms !important;
+      }
+    }
+  ">
+    [hidden] { display: none !important; }
+
+    /* Atmospheric backdrop */
+    .holiday-backdrop {
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 42%, rgba(217, 184, 121, 0.10) 0%, transparent 65%),
+        radial-gradient(circle at 20% 20%, rgba(23, 56, 45, 0.85) 0%, transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(23, 56, 45, 0.75) 0%, transparent 55%),
+        linear-gradient(165deg, #0D281F 0%, #17382D 52%, #0D281F 100%);
+    }
+
+    /* 3D Card Stage */
+    .card-stage {
+      perspective: 2000px;
+    }
+
+    .card-book {
+      position: relative;
+      aspect-ratio: 512 / 909;
+      transform-style: preserve-3d;
+      transition: transform 1000ms cubic-bezier(0.38, 0.08, 0.22, 1);
+    }
+
+    @media (min-width: 768px) {
+      .card-book.is-open {
+        transform: translateX(50%);
+      }
+    }
+
+    /* Stationary inside-right panel */
+    .card-inside-right {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background-color: #FFF8ED;
+      box-shadow:
+        0 28px 60px -12px rgba(5, 16, 12, 0.75),
+        0 10px 24px -8px rgba(5, 16, 12, 0.6),
+        inset 14px 0 24px -14px rgba(13, 40, 31, 0.28);
+      overflow: hidden;
+      transform: translateZ(0);
+    }
+
+    /* Pivoting front cover assembly */
+    .card-cover-leaf {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1000ms cubic-bezier(0.38, 0.08, 0.22, 1);
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .card-book.is-open .card-cover-leaf {
+      transform: rotateY(-180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Front Cover */
+    .card-face-front {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(217, 184, 121, 0.14) 0%, transparent 58%),
+        linear-gradient(155deg, #1b4336 0%, #17382D 45%, #0D281F 100%);
+      box-shadow:
+        0 28px 60px -12px rgba(4, 14, 10, 0.8),
+        0 0 0 1px rgba(217, 184, 121, 0.35),
+        inset 0 0 40px rgba(13, 40, 31, 0.65);
+    }
+
+    /* Subtle cardstock weave texture */
+    .card-face-front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 248, 237, 0.03) 1px, transparent 0);
+      background-size: 12px 12px;
+      pointer-events: none;
+    }
+
+    /* Inside Left Panel (back of cover) */
+    .card-face-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 50% 50%, #FFF8ED 0%, #F7EBDA 100%);
+      box-shadow:
+        0 24px 50px -14px rgba(5, 16, 12, 0.65),
+        inset -16px 0 26px -14px rgba(13, 40, 31, 0.24);
+      transition: visibility 0s linear 500ms;
+    }
+
+    .card-book:not(.is-open) .card-face-back {
+      visibility: hidden;
+    }
+
+    .card-book.is-open .card-face-back {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    /* Wax Seal 3D styling */
+    .wax-seal {
+      background: radial-gradient(circle at 35% 30%, #c95250 0%, #A83E3D 52%, #742423 100%);
+      box-shadow:
+        0 6px 14px rgba(5, 14, 10, 0.55),
+        inset 0 2px 4px rgba(255, 220, 210, 0.35),
+        inset 0 -3px 6px rgba(60, 14, 14, 0.6);
+    }
+
+    /* Ambient Snowflakes & Gold Particles */
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -102px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translate3d(24px, 1075px, 0) rotate(180deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes goldFloat {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.2;
+      }
+      50% {
+        transform: translate3d(8px, -18px, 0) scale(1.2);
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.92);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      border-radius: 9999px;
+      background: rgba(255, 248, 237, 0.35);
+      pointer-events: none;
+      animation: snowFall var(--dur, 14s) linear var(--delay, 0s) infinite;
+    }
+
+    .gold-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(217, 184, 121, 0.95) 0%, rgba(217, 184, 121, 0) 70%);
+      pointer-events: none;
+      animation: goldFloat var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    .twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starTwinkle 3.4s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake, .gold-particle, .twinkle {
+        animation: none !important;
+      }
+      .card-book, .card-cover-leaf {
+        transition-duration: 200ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-deep-green holiday-backdrop text-on-surface font-body antialiased selection:bg-champagne-gold selection:text-deep-green overflow-x-hidden">
+
+  <!-- Ambient Snowfall & Golden Glowing Particles Layer -->
+  <div id="ambient-particles" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true"></div>
+
+  <!-- Main Centered Stage -->
+  <div class="relative z-10 min-h-[1024px] flex flex-col items-center justify-between px-gutter-md sm:px-gutter-lg py-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Website Header -->
+    <header class="w-full max-w-2xl mx-auto text-center flex flex-col items-center gap-gutter-sm pt-gutter-sm">
+      <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-champagne-gold">
+        A LITTLE CHRISTMAS SURPRISE
+      </p>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-warm-cream text-balance">
+        Something Special, Just for You.
+      </h1>
+      <p data-design-text-token="body-lg" class="font-body text-body-md md:text-body-lg text-warm-cream/80 text-pretty max-w-md">
+        A small gift wrapped with love. Tap the card to open it.
+      </p>
+    </header>
+
+    <!-- Center Section: Interactive 3D Greeting Card -->
+    <main class="w-full flex flex-col items-center justify-center my-gutter-lg gap-gutter-lg">
+      <div class="card-stage w-full flex justify-center items-center py-gutter-sm">
+        <div id="greeting-card" class="card-book w-[270px] sm:w-[300px] md:w-[310px] lg:w-[330px]" role="region" aria-label="Interactive Christmas Greeting Card">
+          <!-- Inside Right Page: Exact Uploaded Reference Image -->
+          <div class="card-inside-right">
+            <img src="images/img2.png" alt="Heartfelt Christmas letter to my wife with pink roses and wax seal" class="w-full h-full object-contain select-none" draggable="false">
+            <!-- Subtle inner book-fold shadow along the left spine -->
+            <div class="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-deep-green/20 via-deep-green/5 to-transparent pointer-events-none"></div>
+          </div>
+
+          <!-- Hinged Front Cover Leaf (rotates -180deg around left vertical edge) -->
+          <div id="card-cover-trigger" class="card-cover-leaf" role="button" tabindex="0" aria-expanded="false" aria-label="Open Christmas Greeting Card">
+            <!-- FRONT FACE -->
+            <div class="card-face card-face-front flex flex-col items-center justify-between p-5 sm:p-6 text-center select-none">
+
+              <!-- Outer & Inner Gold Foil Decorative Borders -->
+              <div class="absolute inset-3 border border-champagne-gold/70 rounded-md pointer-events-none"></div>
+              <div class="absolute inset-4 border border-champagne-gold/35 rounded-sm pointer-events-none"></div>
+
+              <!-- Four Corner Gold Filigree Ornaments -->
+              <svg class="absolute top-3 left-3 w-7 h-7 text-champagne-gold pointer-events-none" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 16C2 8 8 2 16 2M2 10C6 10 10 6 10 2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"></path>
+                <circle cx="5.5" cy="5.5" r="1.2" fill="currentColor"></circle>
+              </svg>
+              <svg class="absolute top-3 right-3 w-7 h-7 text-champagne-gold pointer-events-none rotate-90" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 16C2 8 8 2 16 2M2 10C6 10 10 6 10 2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"></path>
+                <circle cx="5.5" cy="5.5" r="1.2" fill="currentColor"></circle>
+              </svg>
+              <svg class="absolute bottom-3 left-3 w-7 h-7 text-champagne-gold pointer-events-none -rotate-90" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 16C2 8 8 2 16 2M2 10C6 10 10 6 10 2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"></path>
+                <circle cx="5.5" cy="5.5" r="1.2" fill="currentColor"></circle>
+              </svg>
+              <svg class="absolute bottom-3 right-3 w-7 h-7 text-champagne-gold pointer-events-none rotate-180" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 16C2 8 8 2 16 2M2 10C6 10 10 6 10 2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"></path>
+                <circle cx="5.5" cy="5.5" r="1.2" fill="currentColor"></circle>
+              </svg>
+
+              <!-- Top Glowing Stars & Snowflakes Decoration -->
+              <div class="relative z-10 w-full flex items-center justify-center gap-3 pt-2">
+                <svg class="w-3.5 h-3.5 text-champagne-gold/80 twinkle" style="animation-delay: 0.2s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"></path>
+                </svg>
+                <span class="h-px w-10 bg-gradient-to-r from-transparent via-champagne-gold/60 to-transparent"></span>
+                <svg class="w-4 h-4 text-champagne-gold twinkle" style="animation-delay: 0.9s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke-linecap="round"></path>
+                </svg>
+                <span class="h-px w-10 bg-gradient-to-r from-transparent via-champagne-gold/60 to-transparent"></span>
+                <svg class="w-3.5 h-3.5 text-champagne-gold/80 twinkle" style="animation-delay: 1.5s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"></path>
+                </svg>
+              </div>
+
+              <!-- Christmas Tree Illustration with Glowing Stars & Ornaments -->
+              <div class="relative z-10 flex items-center justify-center w-full my-1">
+                <svg class="w-40 h-48 sm:w-44 sm:h-52 drop-shadow-[0_0_16px_rgba(217,184,121,0.22)]" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="goldFoil" x1="40" y1="20" x2="160" y2="210" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#F6E3B4"></stop>
+                      <stop offset="50%" stop-color="#D9B879"></stop>
+                      <stop offset="100%" stop-color="#B08B49"></stop>
+                    </linearGradient>
+                    <radialGradient id="treeGlow" cx="50%" cy="45%" r="50%">
+                      <stop offset="0%" stop-color="#D9B879" stop-opacity="0.22"></stop>
+                      <stop offset="100%" stop-color="#D9B879" stop-opacity="0"></stop>
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Soft aura behind tree -->
+                  <circle cx="100" cy="115" r="76" fill="url(#treeGlow)"></circle>
+
+                  <!-- Twinkling surrounding stars -->
+                  <path class="twinkle" style="animation-delay: 0.4s;" d="M36 62l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" fill="#D9B879" fill-opacity="0.85"></path>
+                  <path class="twinkle" style="animation-delay: 1.2s;" d="M164 78l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6 1.6-4z" fill="#FFF8ED" fill-opacity="0.85"></path>
+                  <circle cx="48" cy="142" r="1.8" fill="#D9B879" fill-opacity="0.7"></circle>
+                  <circle cx="156" cy="134" r="2" fill="#D9B879" fill-opacity="0.7"></circle>
+                  <circle cx="32" cy="108" r="1.3" fill="#FFF8ED" fill-opacity="0.6"></circle>
+                  <circle cx="168" cy="48" r="1.4" fill="#D9B879" fill-opacity="0.6"></circle>
+
+                  <!-- Topper Star -->
+                  <path class="twinkle" d="M100 12l4.2 10.6L115 27l-10.8 4.4L100 42l-4.2-10.6L85 27l10.8-4.4L100 12z" fill="url(#goldFoil)"></path>
+
+                  <!-- Layered Evergreen Silhouette with Gold Foil Outline -->
+                  <path d="M100 44L126 84H112L142 126H122L158 176H42L78 126H58L88 84H74L100 44Z" fill="#0F2D23" stroke="url(#goldFoil)" stroke-width="1.8" stroke-linejoin="round"></path>
+
+                  <!-- Delicate Gold Garland Swirls -->
+                  <path d="M84 76C94 84 108 84 118 76" stroke="url(#goldFoil)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3"></path>
+                  <path d="M70 116C88 128 114 128 130 116" stroke="url(#goldFoil)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3"></path>
+                  <path d="M56 160C82 174 120 174 146 160" stroke="url(#goldFoil)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3"></path>
+
+                  <!-- Christmas Ornaments (Gold & Crimson) -->
+                  <circle cx="100" cy="68" r="3.2" fill="#A83E3D" stroke="#D9B879" stroke-width="0.9"></circle>
+                  <circle cx="90" cy="100" r="3.6" fill="#D9B879"></circle>
+                  <circle cx="114" cy="104" r="3.2" fill="#A83E3D" stroke="#D9B879" stroke-width="0.9"></circle>
+                  <circle cx="80" cy="142" r="4" fill="#A83E3D" stroke="#D9B879" stroke-width="0.9"></circle>
+                  <circle cx="104" cy="146" r="3.5" fill="#D9B879"></circle>
+                  <circle cx="126" cy="148" r="3.8" fill="#A83E3D" stroke="#D9B879" stroke-width="0.9"></circle>
+                  <circle cx="68" cy="166" r="3" fill="#D9B879"></circle>
+                  <circle cx="136" cy="168" r="3" fill="#D9B879"></circle>
+
+                  <!-- Tree Trunk & Base -->
+                  <rect x="93" y="176" width="14" height="20" rx="2" fill="#2A1D17" stroke="url(#goldFoil)" stroke-width="1.3"></rect>
+                  <path d="M68 197H132" stroke="url(#goldFoil)" stroke-width="1.2" stroke-linecap="round"></path>
+                </svg>
+              </div>
+
+              <!-- Cover Typography: Script Title, Subtitle, Dedication -->
+              <div class="relative z-10 flex flex-col items-center gap-1.5 px-2">
+                <h2 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-champagne-gold drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+                  Merry Christmas
+                </h2>
+                <p data-design-text-token="headline-sm" class="font-headline italic text-headline-sm text-warm-cream/90">
+                  A Season of Love, Warmth &amp; Wonder
+                </p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="h-px w-6 bg-champagne-gold/50"></span>
+                  <span data-design-text-token="body-md" class="font-headline text-body-md text-champagne-gold">
+                    To Someone Dear ♥
+                  </span>
+                  <span class="h-px w-6 bg-champagne-gold/50"></span>
+                </div>
+              </div>
+
+              <!-- Decorative Red Wax Seal -->
+              <div class="relative z-10 pb-2 pt-1 flex items-center justify-center">
+                <div class="wax-seal w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border border-champagne-gold/30" aria-hidden="true">
+                  <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-warm-cream/25 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-warm-cream/90 drop-shadow-sm" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BACK FACE (Inside Left Panel when card opens) -->
+            <div class="card-face card-face-back flex flex-col items-center justify-between p-6 text-center select-none">
+              <div class="absolute inset-4 border border-champagne-gold/45 rounded-md pointer-events-none"></div>
+              <div class="pt-6 text-champagne-gold/70">
+                <svg class="w-6 h-6 mx-auto" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"></path>
+                </svg>
+              </div>
+              <div class="px-4 flex flex-col items-center gap-3">
+                <p class="font-display text-display-lg-mobile text-forest-green">
+                  With Love
+                </p>
+                <span class="h-px w-12 bg-champagne-gold/60"></span>
+                <p class="font-headline italic text-body-md text-deep-green max-w-[180px]">
+                  May this Christmas wrap you in warmth, joy, and every blessing.
+                </p>
+              </div>
+              <div class="pb-5 text-christmas-red text-sm" aria-hidden="true">♥</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Button & Supporting Text -->
+      <div class="flex flex-col items-center gap-gutter-sm text-center mt-gutter-xs">
+        <button id="toggle-card-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-[0_10px_28px_-6px_rgba(217,184,121,0.5)] transition-transform duration-state-change ease-state-change hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-gold">
+          <span id="toggle-card-btn-label" data-design-text-token="label-lg">✧ Open Your Gift ✧</span>
+        </button>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-warm-cream/85">
+          The sweetest surprises are waiting inside.
+        </p>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center pb-gutter-xs">
+      <p data-design-text-token="body-md" class="font-body text-body-md text-warm-cream/80">
+        Made with <span class="text-champagne-gold" aria-label="love">♥</span> and a little Christmas magic
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const cardBook = document.getElementById('greeting-card');
+      const cardTrigger = document.getElementById('card-cover-trigger');
+      const toggleBtn = document.getElementById('toggle-card-btn');
+      const toggleBtnLabel = document.getElementById('toggle-card-btn-label');
+      const particleLayer = document.getElementById('ambient-particles');
+
+      let isOpen = false;
+
+      function setCardState(open) {
+        isOpen = open;
+        cardBook.classList.toggle('is-open', isOpen);
+        cardTrigger.setAttribute('aria-expanded', String(isOpen));
+        cardTrigger.setAttribute(
+          'aria-label',
+          isOpen ? 'Close Christmas Greeting Card' : 'Open Christmas Greeting Card'
+        );
+
+        if (isOpen) {
+          toggleBtnLabel.textContent = 'Close Card';
+          toggleBtn.className =
+            'inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full border border-champagne-gold/65 bg-forest-green/90 text-warm-cream font-label text-label-lg shadow-lg transition-transform duration-state-change ease-state-change hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-gold';
+        } else {
+          toggleBtnLabel.textContent = '✧ Open Your Gift ✧';
+          toggleBtn.className =
+            'inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-[0_10px_28px_-6px_rgba(217,184,121,0.5)] transition-transform duration-state-change ease-state-change hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-gold';
+        }
+      }
+
+      function toggleCard() {
+        setCardState(!isOpen);
+      }
+
+      toggleBtn.addEventListener('click', toggleCard);
+      cardTrigger.addEventListener('click', toggleCard);
+      cardTrigger.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleCard();
+        }
+      });
+
+      // Populate subtle snowflakes and golden glowing particles
+      if (particleLayer) {
+        const snowCount = 24;
+        for (let i = 0; i < snowCount; i++) {
+          const flake = document.createElement('span');
+          flake.className = 'snowflake';
+          const size = (2 + (i % 4) * 1.2).toFixed(1);
+          flake.style.width = size + 'px';
+          flake.style.height = size + 'px';
+          flake.style.left = ((i * 4.3 + (i % 3) * 2) % 100) + '%';
+          flake.style.setProperty('--dur', (11 + (i % 7) * 2) + 's');
+          flake.style.setProperty('--delay', '-' + ((i * 1.7) % 14).toFixed(1) + 's');
+          particleLayer.appendChild(flake);
+        }
+
+        const goldCount = 16;
+        for (let j = 0; j < goldCount; j++) {
+          const glow = document.createElement('span');
+          glow.className = 'gold-particle';
+          const size = (6 + (j % 4) * 4) + 'px';
+          glow.style.width = size;
+          glow.style.height = size;
+          glow.style.left = ((j * 6.7 + 3) % 96) + '%';
+          glow.style.top = ((j * 7.9 + 8) % 90) + '%';
+          glow.style.setProperty('--dur', (5 + (j % 5) * 1.4) + 's');
+          glow.style.setProperty('--delay', '-' + ((j * 1.3) % 6).toFixed(1) + 's');
+          particleLayer.appendChild(glow);
+        }
+      }
+    })();
+  </script>
+
+  <!-- Background Music: replace music.mp3 with your own audio file -->
+  <audio id="background-music" src="images/coming up roses.mp3" loop preload="auto"></audio>
+  <script>
+    (function () {
+      const backgroundMusic = document.getElementById('background-music');
+      backgroundMusic.volume = 0.35;
+
+      // Browsers require a user interaction before audio can play.
+      document.addEventListener('click', function startBackgroundMusic() {
+        backgroundMusic.play().catch(function () {
+          // The browser can block playback; the next click will try again.
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
